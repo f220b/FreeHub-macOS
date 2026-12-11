@@ -205,10 +205,15 @@ actor TorrentEngine {
         let id = UUID()
         let timeout = Task { try? await Task.sleep(for: limit); wake(id) }
         defer { timeout.cancel() }
-        await withTaskCancellationHandler {
-            await withCheckedContinuation { waiters[id] = $0 }
-        } onCancel: { Task { await self.wake(id) } }
+        await withTaskCancellationHandler { await park(id) } onCancel: { Task { await self.wake(id) } }
         try Task.checkCancellation()
+    }
+
+    /// A method, not a closure inside `progress`: the call hops onto the actor before `waiters` is touched. Written
+    /// inline, a Release build ran it off the actor and the runtime aborted ("Incorrect actor executor assumption")
+    /// on every torrent play; Debug builds didn't.
+    private func park(_ id: UUID) async {
+        await withCheckedContinuation { waiters[id] = $0 }
     }
 
     /// libtorrent throws (and the app dies) on any call to a torrent that has been removed, so nothing may reach
