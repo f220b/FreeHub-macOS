@@ -1,0 +1,6 @@
+module TorrentKit {
+  header "TorrentKit.h"
+  link "c++"
+  link framework "SystemConfiguration"
+  export *
+}

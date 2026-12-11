@@ -1,0 +1,37 @@
+diff --git a/src/bt_peer_connection.cpp b/src/bt_peer_connection.cpp
+index 31510e8..95c2877 100644
+--- a/src/bt_peer_connection.cpp
++++ b/src/bt_peer_connection.cpp
+@@ -2080,7 +2080,9 @@ namespace {
+ 		}
+ 
+ 		int const reqq = int(root.dict_find_int_value("reqq"));
+-		if (reqq > 0) max_out_request_queue(reqq);
++		// FreeHub: the peer's limit may lower ours, not replace it. Upstream
++		// lets it raise the max_out_request_queue setting.
++		if (reqq > 0) max_out_request_queue(std::min(reqq, max_out_request_queue()));
+ 
+ 		if (root.dict_find_int_value("upload_only", 0))
+ 			set_upload_only(true);
+diff --git a/src/torrent.cpp b/src/torrent.cpp
+index 70ab02c..f902adb 100644
+--- a/src/torrent.cpp
++++ b/src/torrent.cpp
+@@ -11635,9 +11635,14 @@ namespace {
+ 				// if it's been more than half of the typical download time
+ 				// of a piece since we requested the last block, allow
+ 				// one more request per block
+-				if (m_average_piece_time > 0)
+-					timed_out = int(total_milliseconds(now - i.last_requested)
+-						/ std::max(int(m_average_piece_time + m_piece_time_deviation / 2), 1));
++				// FreeHub: wait at most 2 seconds. Upstream waits the average
++				// download time of a time critical piece, which is unset until
++				// the first one completes (it then never re-requests a stalled
++				// block) and afterwards is as slow as that first piece was.
++				int const typical_ms = m_average_piece_time > 0
++					? std::min(int(m_average_piece_time + m_piece_time_deviation / 2), 2000) : 2000;
++				timed_out = int(total_milliseconds(now - i.last_requested)
++					/ std::max(typical_ms, 1));
+ 
+ #if TORRENT_DEBUG_STREAMING > 0
+ 				i.timed_out = timed_out;

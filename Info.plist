@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged with the keys Xcode generates from INFOPLIST_KEY_* build settings. -->
+<plist version="1.0">
+<dict>
+	<!-- "Install" links on add-on sites are stremio://host/…/manifest.json; the app asks before installing one. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Stremio add-on</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>stremio</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Many add-on streams are plain http://. Allowed for AVFoundation media only, not for other requests. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsForMedia</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
