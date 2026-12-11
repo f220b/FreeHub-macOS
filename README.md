@@ -9,7 +9,14 @@ A macOS app that plays streams from Stremio add-ons, including torrents it strea
 
 ## Install
 
-1. Download `FreeHub.dmg` from the [latest release](https://github.com/f220b/FreeHub-macOS/releases/latest).
-2. Open it and drag FreeHubStream onto the Applications shortcut.
-3. Open the app once. macOS blocks it, because the app is not notarized.
-4. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
+Paste this into Terminal:
+
+```bash
+curl -fL -o /tmp/FreeHub.dmg https://github.com/f220b/FreeHub-macOS/releases/latest/download/FreeHub.dmg \
+  && hdiutil attach -nobrowse /tmp/FreeHub.dmg \
+  && ditto /Volumes/FreeHub/FreeHubStream.app /Applications/FreeHubStream.app \
+  && hdiutil detach /Volumes/FreeHub \
+  && open /Applications/FreeHubStream.app
+```
+
+This downloads the app from the latest release, copies it to `/Applications`, and opens it. No `git clone` and no Xcode needed.
