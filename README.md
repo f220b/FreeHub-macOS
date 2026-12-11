@@ -10,6 +10,16 @@ A macOS app that plays streams from Stremio add-ons, including torrents it strea
 
 ## Install
 
+Download `FreeHub.dmg` from the [latest release](https://github.com/f220b/FreeHub-macOS/releases/latest), open it, and drag FreeHubStream onto the Applications shortcut.
+
+The app is signed ad hoc and not notarized, so macOS blocks the first launch. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or clear the quarantine flag:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/FreeHubStream.app
+```
+
+## Build from source
+
 From the repo root:
 
 ```bash
@@ -17,11 +27,20 @@ xcodebuild -project FreeHubStream.xcodeproj -scheme FreeHubStream -configuration
   && ditto build/Build/Products/Release/FreeHubStream.app /Applications/FreeHubStream.app
 ```
 
-The build is signed ad hoc, so Gatekeeper may block the first launch. Right-click the app in Finder and choose **Open**, or clear the quarantine flag:
+An app built on your own Mac has no quarantine flag, so it opens without the Gatekeeper step.
+
+## Making the DMG
+
+After a Release build:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/FreeHubStream.app
+rm -rf build/dmg && mkdir -p build/dmg \
+  && ditto build/Build/Products/Release/FreeHubStream.app build/dmg/FreeHubStream.app \
+  && ln -s /Applications build/dmg/Applications \
+  && hdiutil create -volname FreeHub -srcfolder build/dmg -ov -format UDZO build/FreeHub.dmg
 ```
+
+This writes `build/FreeHub.dmg`. On macOS 27, `hdiutil create` prints a deprecation warning and still works.
 
 ## Build from Xcode
 
